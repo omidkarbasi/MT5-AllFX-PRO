@@ -1,0 +1,101 @@
+name: MT5 AllFX PRO Windows QA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/windows-qa.yml"
+      - "requirements.txt"
+      - "test_runtime_v988.py"
+      - "release_preflight_v988.py"
+      - "win_gui_smoke.py"
+      - "tests/**"
+      - "**/*.py"
+  pull_request:
+    paths:
+      - ".github/workflows/windows-qa.yml"
+      - "requirements.txt"
+      - "test_runtime_v988.py"
+      - "release_preflight_v988.py"
+      - "win_gui_smoke.py"
+      - "tests/**"
+      - "**/*.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-qa:
+    name: Windows QA (Python ${{ matrix.python-version }})
+    runs-on: windows-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13", "3.14"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify source package is present
+        shell: pwsh
+        run: |
+          $required = @(
+            "requirements.txt",
+            "test_runtime_v988.py",
+            "release_preflight_v988.py",
+            "win_gui_smoke.py",
+            "engine.py",
+            "smart_signal_gate/policy_config.py",
+            "tests"
+          )
+          $missing = @($required | Where-Object { -not (Test-Path $_) })
+          if ($missing.Count -gt 0) {
+            Write-Host "QA_BOOTSTRAP_ONLY: application source is not present in this public repository."
+            Write-Host "Missing required paths:"
+            $missing | ForEach-Object { Write-Host " - $_" }
+            Write-Host "No tests were executed. Add reviewed source files before running Windows QA."
+            exit 2
+          }
+
+      - name: Install requirements (exclude MT5 integration)
+        shell: pwsh
+        run: |
+          $requirements = Get-Content "requirements.txt" |
+            Where-Object { $_ -notmatch '^\s*MetaTrader5(\s|[<=>!~]|$)' -and $_.Trim() -ne "" }
+          $requirementsFile = Join-Path $env:RUNNER_TEMP "requirements-win-qa.txt"
+          $requirements | Set-Content -Path $requirementsFile -Encoding utf8
+          python -m pip install --upgrade pip
+          python -m pip install -r $requirementsFile
+
+      - name: Compile Python sources
+        run: python -m compileall -q .
+
+      - name: Full unit and regression suite
+        run: python test_runtime_v988.py full
+
+      - name: Windows Tk runtime smoke (no MT5)
+        run: python win_gui_smoke.py
+
+      - name: Read-only release preflight
+        run: python release_preflight_v988.py
+
+      - name: Upload QA reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-qa-python-${{ matrix.python-version }}
+          if-no-files-found: warn
+          path: |
+            V9_8_8_PREFLIGHT_REPORT.json
+            pytest*.xml
