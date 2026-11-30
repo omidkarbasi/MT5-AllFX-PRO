@@ -154,3 +154,108 @@ Before reusing any source code, inspect the exact repository license, notices, d
 - Windows integration and performance QA: NOT RUN.
 
 The public AllFX PRO repository README previously inspected describes a QA/bootstrap repository and does not contain the complete application source archive. Therefore implementation against the real dashboard requires the current full source ZIP or a source-bearing repository branch. This benchmark must not be represented as a completed application upgrade.
+
+
+## 11. Elite-grade capabilities — professional expansion
+
+The following capabilities raise the design from a feature-rich dashboard to an operationally dependable command center. They are requirements, not claims of current implementation.
+
+### 11.1 Service-level objectives and reliability budgets
+- Define measurable SLI/SLO candidates for telemetry freshness, event ingestion delay, UI query latency, stream reconnect time, evidence resolution and dashboard availability.
+- Set targets only after measuring the actual Windows runtime baseline; do not invent targets or claim compliance without a measurement window.
+- Show rolling windows, sample counts, error-budget burn and confidence intervals where statistically meaningful.
+- Separate application health from observability-pipeline health. A healthy dashboard must never imply the trading engine is healthy if its telemetry feed is missing.
+
+### 11.2 Data quality and observability-of-observability
+- Track event loss, duplicate rate, out-of-order rate, schema rejection, ingestion lag, clock skew, queue depth, dropped samples and adapter health.
+- Display a telemetry coverage matrix by module, event family, time range and evidence completeness.
+- Provide a visible "last known good" timestamp and explain why a feed is stale or unavailable.
+- Alert on broken instrumentation independently of application incidents.
+
+### 11.3 Causal investigation graph
+- Build a directed graph of observed events and dependencies with explicit edge provenance and time ordering.
+- Distinguish observed causal evidence from temporal correlation and AI-generated hypotheses.
+- Show alternative explanations, counter-evidence and confidence basis.
+- Never label correlation as root cause without a verified causal chain.
+
+### 11.4 Safe diagnostic playbooks
+- Provide versioned, read-only investigation playbooks for common incidents: Scanner data rejection, Journal backlog, worker stalls, duplicate-instance lock, provider timeout, stale telemetry and resource saturation.
+- Each playbook states prerequisites, allowed queries, expected evidence, stop conditions and escalation criteria.
+- Playbooks cannot execute shell commands, edit files/configuration, alter thresholds, restart services or place orders.
+- Store the playbook version and query plan with the resulting evidence bundle.
+
+### 11.5 Evidence bundles and reproducible incident reports
+- Export an incident package containing incident ID, time window, cycle/correlation IDs, source events, evidence references, schema versions, clock-quality notes, redaction summary and analyst conclusions.
+- Include checksums and a manifest; preserve original timestamps and distinguish raw from derived values.
+- Reports must be reproducible from retained source evidence or explicitly disclose missing inputs.
+- Redact secrets and sensitive account identifiers before export.
+
+### 11.6 Explainable predictive intelligence
+- Separate descriptive diagnostics, anomaly detection, forecasting and causal inference into different product labels.
+- Every model card records training data window, feature lineage, label definition, validation split, backtest period, calibration, known failure modes and model version.
+- Detect drift and out-of-distribution input; abstain when input quality or sample count is insufficient.
+- Show prediction horizon, uncertainty interval, calibration status and baseline comparator.
+- Predictions remain advisory and must never modify trading behavior or system configuration.
+
+### 11.7 Query governance and resource budgets
+- Use a typed, allowlisted query language; prohibit arbitrary SQL, shell, filesystem, network and broker commands from the natural-language interface.
+- Show the planned query, time range, data sources, estimated scan volume and expected resource cost before execution.
+- Apply query timeouts, row limits, concurrency budgets, cancellation and audit logging.
+- Cache only with explicit freshness metadata; never let cached results masquerade as live measurements.
+
+### 11.8 Security and privacy hardening
+- Threat-model the dashboard, telemetry ingestion, event store, AI prompt/context boundary, exports and update mechanism.
+- Apply least privilege, session expiry, CSRF protection where applicable, secure transport, secret redaction, input validation and dependency scanning.
+- Prevent prompt injection from untrusted log/event payloads; treat all telemetry text as data, never instructions.
+- Audit access to sensitive evidence and all administrative actions; support retention and deletion policy requirements.
+- Update packages must be authenticated, integrity-checked and rollback-capable.
+
+### 11.9 Operational resilience
+- Define bounded queues, backpressure, circuit breakers, retry budgets and dead-letter handling for telemetry adapters.
+- Ensure dashboard degradation cannot block or slow Scanner, Engine, Journal or Kill Switch.
+- Test partial outage, corrupted events, disk-full, process restart, clock drift, reconnect storms and schema mismatch.
+- Keep a static degraded-mode status page when the analytics store or AI service is unavailable.
+
+### 11.10 Professional UX quality bar
+- Support keyboard-only navigation, screen-reader semantics, contrast checks, reduced motion and clear focus management.
+- Provide density modes, saved filters, shareable deep links, panel pinning and per-user layouts.
+- Use consistent units, time zones, precision, empty states and loading skeletons.
+- Charts require axis labels, aggregation windows, sample counts and drill-through; avoid decorative gauges without decision value.
+- Use color plus text/icon/shape for every critical state; never rely on color alone.
+- Provide a compact mobile incident workflow without hiding safety or evidence metadata.
+
+## 12. Additional acceptance matrix
+
+| Domain | Required tests / proof |
+|---|---|
+| SLO and freshness | Deterministic clock tests, freshness boundary tests, rolling-window math, missing-feed behavior |
+| Telemetry quality | Duplicate/out-of-order/loss/schema-rejection/clock-skew injection tests |
+| Causal graph | Edge provenance, temporal ordering, counter-evidence and non-causal correlation tests |
+| Playbooks | Allowlist enforcement, denied dangerous operation tests, version pinning and reproducible output |
+| Evidence export | Manifest/checksum verification, redaction tests, deterministic export and missing-input disclosure |
+| Predictive models | Leakage checks, time-based holdout, calibration, drift, abstention and reproducibility |
+| Query governance | Injection tests, resource limits, cancellation, timeout, audit and cache freshness |
+| Security | Role enforcement, secret redaction, prompt-injection resilience, dependency and artifact integrity |
+| Resilience | Adapter crash, queue saturation, disk pressure, restart, stream gap and core-runtime isolation |
+| UX | Keyboard navigation, accessibility audit, responsive snapshots, timezone/unit and empty-state tests |
+
+## 13. Release scoring rubric
+
+A release score is published only after evidence is collected. Each category is scored 0–5 with linked test/report references; unknown categories remain UNRATED rather than receiving assumed points.
+
+- Visual and interaction quality.
+- Information architecture and discoverability.
+- Data correctness and provenance.
+- Incident investigation usefulness.
+- Neural map and time-replay fidelity.
+- Agent fleet observability.
+- Performance overhead and responsiveness.
+- Security, privacy and permission enforcement.
+- Resilience and graceful degradation.
+- Maintainability, upgradeability and test coverage.
+
+No overall "professional-grade" or "production-ready" label may be applied while any critical safety, data-integrity, security or rollback gate is unverified.
+
+## 14. Version boundary
+
+This release is scoped exclusively to the independent GLASS AI dashboard and its read-only observability plane. It must not refactor or change Scanner, Engine, trading strategies, V57 thresholds, Kill Switch policy, broker integrations, risk controls or order execution. Any required host integration is limited to a documented read-only adapter contract and isolated navigation registration.
