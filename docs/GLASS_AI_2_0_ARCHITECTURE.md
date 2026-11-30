@@ -273,3 +273,50 @@ No gate is passed by a mockup, static screenshot, generated sample, or architect
 This commit establishes documentation and an event schema only. It does **not** implement runtime adapters, Glass Brain, predictive models, UI, live event streaming, or production integration. All nine feature groups remain `NOT_IMPLEMENTED` until source-backed code and tests are added.
 
 **Release status:** DESIGN BASELINE ONLY — NOT A RELEASE, NOT VERIFIED.
+
+
+## 20. Independent first-class dashboard and upgradeability
+
+GLASS AI must appear as a **separate, first-class destination** in the main AllFX PRO navigation. It is not nested under JARVIS, ECC, APEX, Master Teacher, Scanner, or the Engine. Its entry point is a dedicated `GLASS AI` navigation item with its own route, landing page, status indicator, and version/build information.
+
+### Navigation and access
+
+- A persistent main-navigation entry opens the independent Glass AI workspace.
+- The Glass AI workspace owns its own navigation, page state, settings, diagnostics, and release metadata.
+- All nine Glass AI capability areas are reachable from this workspace when implemented and enabled; unavailable or not-yet-implemented capabilities remain visible with an explicit status rather than disappearing.
+- The dashboard must be reachable from supported desktop and mobile layouts, with responsive navigation and deep links to individual Glass AI views.
+- Access follows the host application's authenticated user/session and role-based authorization. “Full access” means the complete authorized Glass AI feature surface is available from its own workspace; it does not mean bypassing authentication, permissions, audit controls, or safety boundaries.
+- Read-only observability is the default. Any future administrative settings must be separately permissioned, audited, and must never expose trading, broker, order, V57-policy, or Kill Switch write controls.
+
+### Independent module boundary
+
+- Package the dashboard UI and its read-only service layer as a separately versioned Glass AI module.
+- Integrate through documented, versioned interfaces and the canonical event contract; do not import private Engine internals or create circular dependencies.
+- The host application provides navigation registration, identity/session context, theme tokens, and approved read-only service access.
+- Glass AI owns its presentation, query orchestration, evidence views, and derived indexes; authoritative trading state remains owned by existing modules.
+- A failure or disabled state in Glass AI must not block Scanner, Engine, Journal, or the host application from starting or operating within their existing safety rules.
+
+### Upgrade and compatibility contract
+
+- Maintain independent Glass AI semantic versioning and build metadata, separate from the AllFX PRO core version.
+- Publish explicit compatibility metadata: minimum/maximum supported host API, event schema versions, migration version, and required capabilities.
+- Use additive event/schema evolution where possible. Breaking changes require a new schema major version, migration notes, compatibility tests, and a documented deprecation window.
+- Gate new dashboard capabilities with feature flags. Defaults must be safe and unavailable features must fail closed.
+- Support backup of Glass-specific configuration and derived indexes, reversible migrations, and rollback to the previous compatible Glass AI module version.
+- Keep upgrade operations isolated from Engine/Scanner/V57 configuration and databases. No Glass AI upgrade may rewrite trading configuration, thresholds, risk settings, broker settings, or execution permissions.
+- Require signed/traceable release artifacts, checksum verification, dependency/license/security review, and a release manifest before marking an upgrade verified.
+- Preserve user settings and historical evidence across compatible upgrades; never silently discard data or historical records.
+- Provide an in-dashboard update center showing current version, available version, compatibility, changelog, artifact integrity, migration plan, backup state, and verification result. Installing or rolling back requires an explicitly authorized human action and a recorded audit event.
+
+### Acceptance tests for independent dashboard access and upgrades
+
+1. Glass AI has a dedicated top-level navigation entry and route; it is not reachable only through an agent submenu.
+2. Each of the three UX levels and all nine capability destinations are discoverable, including explicit `NOT_IMPLEMENTED`, `DISABLED`, or `UNAVAILABLE` states.
+3. Direct links, refresh, back/forward navigation, and mobile navigation work without losing the host session.
+4. Role restrictions are enforced server-side; hidden UI controls alone are not treated as authorization.
+5. Disabling or crashing Glass AI does not prevent the host application, Scanner, Engine, or Journal from starting.
+6. Glass AI module upgrades and rollbacks do not modify trading modules, V57 75/80/15, Scanner universe behavior, Kill Switch, or live-execution locks.
+7. Schema compatibility, migration rollback, evidence retention, signature/checksum validation, and audit records are tested.
+8. No update can install automatically or bypass explicit authorization and release verification.
+
+**Status:** Independent navigation, module packaging, update center, migrations, and rollback are architecture requirements only; they remain `NOT_IMPLEMENTED / NOT_VERIFIED` until implemented against the actual application source and tested.
