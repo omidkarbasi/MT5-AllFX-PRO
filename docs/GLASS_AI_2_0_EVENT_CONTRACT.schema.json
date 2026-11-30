@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/omidkarbasi/MT5-AllFX-PRO/blob/main/docs/GLASS_AI_2_0_EVENT_CONTRACT.schema.json",
+  "title": "GLASS AI 2.0 Normalized Telemetry Event",
+  "description": "Read-only, provenance-preserving event envelope. This schema is a design contract; it is not evidence of a live adapter.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "schema_version",
+    "event_type",
+    "source_module",
+    "occurred_at",
+    "ingested_at",
+    "severity",
+    "status",
+    "payload",
+    "evidence_refs"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "event_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "source_module": {
+      "type": "string",
+      "enum": [
+        "SCANNER",
+        "ENGINE",
+        "V57_POLICY",
+        "KILL_SWITCH",
+        "JOURNAL",
+        "SQLITE",
+        "JARVIS",
+        "ECC",
+        "APEX",
+        "MASTER_TEACHER",
+        "RUNTIME",
+        "SYSTEM",
+        "GLASS_AI_TEST"
+      ]
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "ingested_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cycle_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "correlation_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 256
+    },
+    "parent_event_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "DEBUG",
+        "INFO",
+        "NOTICE",
+        "WARNING",
+        "ERROR",
+        "CRITICAL"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "OPEN",
+        "IN_PROGRESS",
+        "SUCCEEDED",
+        "FAILED",
+        "REJECTED",
+        "SKIPPED",
+        "UNKNOWN"
+      ]
+    },
+    "source_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2048
+    },
+    "clock_quality": {
+      "type": "string",
+      "enum": [
+        "SOURCE_TRUSTED",
+        "SOURCE_UNCERTAIN",
+        "INGESTION_ONLY",
+        "CLOCK_SKEW_SUSPECTED",
+        "UNKNOWN"
+      ],
+      "default": "UNKNOWN"
+    },
+    "synthetic": {
+      "type": "boolean",
+      "default": false
+    },
+    "payload": {
+      "type": "object",
+      "description": "Typed module-specific data. Credentials, secrets, broker account identifiers and unnecessary personal data are prohibited."
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "uniqueItems": true
+    },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "applied": {
+          "type": "boolean"
+        },
+        "fields_redacted": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "uniqueItems": true
+    }
+  }
+}
